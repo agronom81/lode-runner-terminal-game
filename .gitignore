@@ -224,3 +224,6 @@ __marimo__/
 
 .claude/*.local.md
 .worktrees/
+
+# Share the project conventions even when AGENTS.md is globally ignored.
+!/AGENTS.md

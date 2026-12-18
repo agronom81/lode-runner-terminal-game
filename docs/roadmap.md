@@ -60,7 +60,7 @@ Each wave has one implementation lane. The zone lists show where the work lands.
 
 | Wave | Steps | Zone per step (why parallel-safe) | Unlocks |
 |:---:|---|---|---|
-| 1 | 1 · Terminal launch | `terminal_runner/` (new), `tests/` (new), `.github/workflows/ci.yml` (new), `README.md` (new), `CLAUDE.md` (new) | A session that starts and exits from the terminal |
+| 1 | 1 · Terminal launch | `terminal_runner/` (new), `tests/` (new), `.github/workflows/ci.yml` (new), `README.md` (new), `AGENTS.md` (new) | A session that starts and exits from the terminal |
 | 2 | 2 · First playable level | `terminal_runner/__main__.py` (new), `terminal_runner/game.py` (new), `terminal_runner/terminal.py` (new), `terminal_runner/levels.py` (new), `terminal_runner/assets/levels/` (new), `tests/` (new) | One level the player can finish |
 | 3 | 3 · Guard chase and traps | `terminal_runner/game.py` (new), `terminal_runner/terminal.py` (new), `terminal_runner/levels.py` (new), `terminal_runner/assets/levels/` (new), `tests/` (new) | A level that exercises the full gameplay loop |
 | 4 | 4 · Original level sequence | `terminal_runner/__main__.py` (new), `terminal_runner/game.py` (new), `terminal_runner/terminal.py` (new), `terminal_runner/levels.py` (new), `terminal_runner/assets/levels/` (new), `tests/` (new), `README.md` (new) | Full playthrough on both platforms |

@@ -68,10 +68,10 @@
         "S2"
       ],
       "acs": [],
-      "dod": "The README specifies Python 3.11+ with curses, how to launch from the repository root, the quit key, and the test command. CLAUDE.md links to the architecture map and describes the boundary between game rules and the terminal adapter. The README commands match the commands verified for the scaffold.",
+      "dod": "The README specifies Python 3.11+ with curses, how to launch from the repository root, the quit key, and the test command. AGENTS.md links to the architecture map and describes the boundary between game rules and the terminal adapter. The README commands match the commands verified for the scaffold.",
       "files_hint": [
         "README.md",
-        "CLAUDE.md"
+        "AGENTS.md"
       ]
     }
   ]
