@@ -7,44 +7,44 @@ feature_size: ""
 ticket: ""
 ---
 
-# 0002 — Відокремити ігрові правила від термінального адаптера
+# 0002 — Separate the game rules from the terminal adapter
 
 - **Status:** Accepted
 - **Date:** 2026-12-18
-- **Deciders:** Автор проєкту, Codex
+- **Deciders:** Project owner, Codex
 
 ## Context
 
-Гравець керує з клавіатури, а охоронці рухаються під час ігрової сесії в реальному часі. Перевірки правил руху, зіткнень і повтору рівня мають бути відтворюваними.
+The player uses the keyboard, and guards move in real time during the session. Tests of movement, collisions, and level restarts must be reproducible.
 
 ## Decision drivers
 
-- Однакові правила й передбачуване керування на двох цільових платформах. [Бриф, §6](../idea-brief.md#6-risks)
-- Можливість перевіряти правила з контрольованим часом і заданими командами. [Карта архітектури](../architecture-map.md#module-inventory)
+- Use consistent rules and predictable controls on both target platforms. [Brief, §6](../idea-brief.md#6-risks)
+- Test game rules with controlled timing and predefined commands. [Architecture map](../architecture-map.md#module-inventory)
 
 ## Considered options
 
-1. **Один модуль з ігровим циклом та відображенням.** Потребує менше стартових файлів, але тести правил мають відтворювати термінальний ввід і час.
-2. **Модуль правил і окремий термінальний адаптер.** Потребує явної межі між командами й станом, зате кожну частину можна перевіряти окремо.
+1. **One module for the game loop and rendering.** Requires fewer initial files, while tests of game rules must simulate terminal input and timing.
+2. **A game rules module and a separate terminal adapter.** Requires an explicit interface for commands and state so each part can be tested independently.
 
 ## Decision outcome
 
-**Chosen:** Окремі модулі в одному Python-пакеті. `__main__.py` з’єднує завантажувач рівнів, правила та термінальний адаптер. `terminal.py` перетворює клавіші на ігрові команди, вимірює тривалість кроку й відображає стан. `game.py` отримує готові дані рівня, команди й час через прямі виклики Python.
+**Chosen:** Separate modules in one Python package. `__main__.py` connects the level loader, game rules, and terminal adapter. `terminal.py` maps keystrokes to game commands, measures elapsed time for each step, and renders the state. `game.py` receives loaded level data, commands, and elapsed time through direct Python calls.
 
 ## Consequences
 
 **Positive**
-- `unittest` може перевіряти ігровий крок із заданою командою й часом без термінала.
+- `unittest` can test a game step with a specified command and elapsed time without a terminal.
 
 **Negative**
-- Зміни в керуванні або в інформації для рендеру можуть вимагати одночасного оновлення правил і адаптера.
+- Changes to controls or rendering data may require updates to both the game rules and the adapter.
 
 **Neutral**
-- Наскрізний запуск і вихід перевіряються окремим тестом через псевдотермінал.
+- A separate end-to-end test verifies startup and exit through a pseudoterminal.
 
 ## Links
 
-- [Бриф гри](../idea-brief.md#7-recommendation)
-- [Карта архітектури](../architecture-map.md#module-inventory)
+- [Game brief](../idea-brief.md#7-recommendation)
+- [Architecture map](../architecture-map.md#module-inventory)
 - [ADR 0001](0001-python-curses.md)
 - [ADR 0003](0003-text-levels-in-memory-sessions.md)

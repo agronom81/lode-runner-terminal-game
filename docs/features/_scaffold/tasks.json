@@ -3,11 +3,11 @@
   "tasks": [
     {
       "id": "S1",
-      "title": "Створити пакет, точку входу і мінімальну термінальну сесію",
+      "title": "Create the package, entry point, and a minimal terminal session",
       "layer": "scaffold",
       "deps": [],
       "acs": [],
-      "dod": "Пакет компілюється через python3 -m compileall -q terminal_runner. Команда python3 -m terminal_runner --help завершується з кодом 0 без TTY та показує довідку. Команда python3 -m terminal_runner в інтерактивному терміналі відкриває сесію каркаса та завершується з кодом 0 після натискання q.",
+      "dod": "The package compiles with python3 -m compileall -q terminal_runner. The command python3 -m terminal_runner --help prints help and exits with code 0 without a TTY. In an interactive terminal, python3 -m terminal_runner opens a scaffold session and exits with code 0 when the player presses q.",
       "files_hint": [
         "terminal_runner/__init__.py",
         "terminal_runner/__main__.py",
@@ -18,39 +18,55 @@
     },
     {
       "id": "S2",
-      "title": "Додати перевірку запуску через unittest",
+      "title": "Add a startup smoke test with unittest",
       "layer": "scaffold",
-      "deps": ["S1"],
+      "deps": [
+        "S1"
+      ],
       "acs": [],
-      "dod": "Команда python3 -m unittest discover -s tests знаходить і успішно виконує базові тести. Наскрізна перевірка запускає стандартну точку входу в псевдотерміналі, чекає на ознаку готовності, надсилає q та перевіряє завершення з кодом 0 у межах тайм-ауту.",
-      "files_hint": ["tests/test_smoke.py"]
+      "dod": "The command python3 -m unittest discover -s tests discovers and passes the baseline tests. The end-to-end check starts the normal entry point in a pseudoterminal, waits for a readiness signal, sends q, and verifies that the process exits with code 0 before the timeout.",
+      "files_hint": [
+        "tests/test_smoke.py"
+      ]
     },
     {
       "id": "S3",
-      "title": "Зафіксувати відсутність міграцій для каркаса",
+      "title": "Record that the scaffold requires no migrations",
       "layer": "scaffold",
-      "deps": ["S1"],
+      "deps": [
+        "S1"
+      ],
       "acs": [],
-      "dod": "Позначити завдання як N/A під час створення каркаса. Карти рівнів є текстовими ресурсами, стан партії зберігається в пам’яті, тому компоненти міграцій і команда їхнього запуску відсутні.",
+      "dod": "Mark this task N/A during scaffolding. Level maps are text assets and session state stays in memory, so the scaffold has no migration tools or commands.",
       "files_hint": []
     },
     {
       "id": "S4",
-      "title": "Налаштувати перевірки каркаса в GitHub Actions",
+      "title": "Configure scaffold checks in GitHub Actions",
       "layer": "scaffold",
-      "deps": ["S2"],
+      "deps": [
+        "S2"
+      ],
       "acs": [],
-      "dod": "Матриця GitHub Actions охоплює macOS і Linux з Python 3.11. Кожне завдання виконує python3 -m compileall -q terminal_runner tests та python3 -m unittest discover -s tests, що включає перевірку старту й виходу.",
-      "files_hint": [".github/workflows/ci.yml"]
+      "dod": "The GitHub Actions matrix covers macOS and Linux with Python 3.11. Each job runs python3 -m compileall -q terminal_runner tests and python3 -m unittest discover -s tests, including the startup and exit check.",
+      "files_hint": [
+        ".github/workflows/ci.yml"
+      ]
     },
     {
       "id": "S5",
-      "title": "Описати правила проєкту й команду запуску каркаса",
+      "title": "Document project conventions and how to run the scaffold",
       "layer": "scaffold",
-      "deps": ["S1", "S2"],
+      "deps": [
+        "S1",
+        "S2"
+      ],
       "acs": [],
-      "dod": "README зазначає вимогу Python 3.11+ із curses, запуск із кореня репозиторію, клавішу виходу та команду тестів. CLAUDE.md посилається на карту архітектури й описує межу між правилами та термінальним адаптером. Команди з README збігаються з перевіреними командами каркаса.",
-      "files_hint": ["README.md", "CLAUDE.md"]
+      "dod": "The README specifies Python 3.11+ with curses, how to launch from the repository root, the quit key, and the test command. CLAUDE.md links to the architecture map and describes the boundary between game rules and the terminal adapter. The README commands match the commands verified for the scaffold.",
+      "files_hint": [
+        "README.md",
+        "CLAUDE.md"
+      ]
     }
   ]
 }

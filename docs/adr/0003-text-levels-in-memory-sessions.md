@@ -7,44 +7,44 @@ feature_size: ""
 ticket: ""
 ---
 
-# 0003 — Зберігати рівні як текстові карти, а стан партії в пам’яті
+# 0003 — Store levels as text maps and keep session state in memory
 
 - **Status:** Accepted
 - **Date:** 2026-12-18
-- **Deciders:** Автор проєкту, Codex
+- **Deciders:** Project owner, Codex
 
 ## Context
 
-За один запуск гравець може пройти кілька авторських рівнів. Повтор рівня відновлює його початковий стан, а завершення процесу закінчує партію.
+The player can complete multiple original levels in a single run. Restarting a level restores its initial state. Exiting the process ends the session.
 
 ## Decision drivers
 
-- Можливість редагувати карти рівнів і бачити зміни в Git. [Бриф, §§5 і 7](../idea-brief.md#5-out-of-scope)
-- Відтворюваний початковий стан під час повторного запуску рівня. [Бриф, §7](../idea-brief.md#7-recommendation)
+- Make level maps editable and their changes visible in Git. [Brief, §§5 and 7](../idea-brief.md#5-out-of-scope)
+- Restore a reproducible initial state when restarting a level. [Brief, §7](../idea-brief.md#7-recommendation)
 
 ## Considered options
 
-1. **Текстова сітка UTF-8 і стан партії в пам’яті.** Просторову форму карти видно безпосередньо у файлі.
-2. **JSON з рядками клітинок і метаданими, стан партії в пам’яті.** Дає окремі поля для метаданих, але додає синтаксис під час ручного редагування карти.
+1. **A UTF-8 text grid with in-memory session state.** The map layout is visible directly in the file.
+2. **JSON with cell rows and metadata, with in-memory session state.** Provides separate metadata fields and adds syntax to manual map editing.
 
 ## Decision outcome
 
-**Chosen:** Текстові карти UTF-8 в `terminal_runner/assets/levels/`. Назва файла без розширення слугує стабільним ідентифікатором, а завантажувач задає послідовність рівнів явно. Він повідомляє про помилки читання або формату з назвою рівня. Ігровий модуль створює стан партії з початкової карти й відновлює його під час повтору рівня.
+**Chosen:** UTF-8 text maps in `terminal_runner/assets/levels/`. The filename without its extension serves as the stable ID, and the loader explicitly defines the level order. The loader includes the level name in read and format errors. The game module initializes the session state from the original map and restores that state when a level restarts.
 
 ## Consequences
 
 **Positive**
-- Автор може редагувати карту у звичайному редакторі й бачити в Git, які клітинки змінилися.
-- Для запуску достатньо файлів пакета. Схема збереження партій і міграції відсутні.
+- The author can edit maps in a regular text editor and see which cells changed in Git.
+- The bundled files are sufficient to run the game. No save schema or migrations are required.
 
 **Negative**
-- Якщо рівням згодом знадобляться складні метадані, доведеться розширити формат або додати супровідний файл.
+- If levels later need complex metadata, the format will need to expand or use a companion file.
 
 **Neutral**
-- Алфавіт клітинок і правила валідації повноцінної карти визначає специфікація гри.
+- The game specification defines the allowed cell characters and validation rules for full level maps.
 
 ## Links
 
-- [Бриф гри](../idea-brief.md#7-recommendation)
-- [Карта архітектури](../architecture-map.md#datastores)
+- [Game brief](../idea-brief.md#7-recommendation)
+- [Architecture map](../architecture-map.md#datastores)
 - [ADR 0002](0002-separate-game-and-terminal.md)
