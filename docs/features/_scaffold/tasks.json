@@ -1,0 +1,56 @@
+{
+  "slug": "_scaffold",
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Створити пакет, точку входу і мінімальну термінальну сесію",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "Пакет компілюється через python3 -m compileall -q terminal_runner. Команда python3 -m terminal_runner --help завершується з кодом 0 без TTY та показує довідку. Команда python3 -m terminal_runner в інтерактивному терміналі відкриває сесію каркаса та завершується з кодом 0 після натискання q.",
+      "files_hint": [
+        "terminal_runner/__init__.py",
+        "terminal_runner/__main__.py",
+        "terminal_runner/game.py",
+        "terminal_runner/terminal.py",
+        "terminal_runner/levels.py"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Додати перевірку запуску через unittest",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "Команда python3 -m unittest discover -s tests знаходить і успішно виконує базові тести. Наскрізна перевірка запускає стандартну точку входу в псевдотерміналі, чекає на ознаку готовності, надсилає q та перевіряє завершення з кодом 0 у межах тайм-ауту.",
+      "files_hint": ["tests/test_smoke.py"]
+    },
+    {
+      "id": "S3",
+      "title": "Зафіксувати відсутність міграцій для каркаса",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "Позначити завдання як N/A під час створення каркаса. Карти рівнів є текстовими ресурсами, стан партії зберігається в пам’яті, тому компоненти міграцій і команда їхнього запуску відсутні.",
+      "files_hint": []
+    },
+    {
+      "id": "S4",
+      "title": "Налаштувати перевірки каркаса в GitHub Actions",
+      "layer": "scaffold",
+      "deps": ["S2"],
+      "acs": [],
+      "dod": "Матриця GitHub Actions охоплює macOS і Linux з Python 3.11. Кожне завдання виконує python3 -m compileall -q terminal_runner tests та python3 -m unittest discover -s tests, що включає перевірку старту й виходу.",
+      "files_hint": [".github/workflows/ci.yml"]
+    },
+    {
+      "id": "S5",
+      "title": "Описати правила проєкту й команду запуску каркаса",
+      "layer": "scaffold",
+      "deps": ["S1", "S2"],
+      "acs": [],
+      "dod": "README зазначає вимогу Python 3.11+ із curses, запуск із кореня репозиторію, клавішу виходу та команду тестів. CLAUDE.md посилається на карту архітектури й описує межу між правилами та термінальним адаптером. Команди з README збігаються з перевіреними командами каркаса.",
+      "files_hint": ["README.md", "CLAUDE.md"]
+    }
+  ]
+}
