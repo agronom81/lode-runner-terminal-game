@@ -4,6 +4,7 @@
     {
       "id": "S1",
       "title": "Create the package, entry point, and a minimal terminal session",
+      "status": "done",
       "layer": "scaffold",
       "deps": [],
       "acs": [],
@@ -19,6 +20,7 @@
     {
       "id": "S2",
       "title": "Add a startup smoke test with unittest",
+      "status": "done",
       "layer": "scaffold",
       "deps": [
         "S1"
@@ -32,6 +34,8 @@
     {
       "id": "S3",
       "title": "Record that the scaffold requires no migrations",
+      "status": "dropped",
+      "reason": "N/A. Level maps are bundled text assets and session state lives in memory.",
       "layer": "scaffold",
       "deps": [
         "S1"
@@ -43,6 +47,7 @@
     {
       "id": "S4",
       "title": "Configure scaffold checks in GitHub Actions",
+      "status": "done",
       "layer": "scaffold",
       "deps": [
         "S2"
@@ -56,6 +61,7 @@
     {
       "id": "S5",
       "title": "Document project conventions and how to run the scaffold",
+      "status": "done",
       "layer": "scaffold",
       "deps": [
         "S1",
