@@ -102,7 +102,7 @@
         "tests/test_game.py"
       ],
       "file": "docs/features/lode-runner/tasks/schedule-guard-pursuit.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

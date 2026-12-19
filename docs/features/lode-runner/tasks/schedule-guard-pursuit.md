@@ -10,8 +10,8 @@ blocks: ["T6"]
 owner: "Implementation lead"
 estimate: "7h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Advance active time and pursue the Player with guards
