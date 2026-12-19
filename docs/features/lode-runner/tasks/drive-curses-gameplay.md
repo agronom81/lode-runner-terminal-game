@@ -10,8 +10,8 @@ blocks: ["T8"]
 owner: "Implementation lead"
 estimate: "7h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Render and drive gameplay through curses

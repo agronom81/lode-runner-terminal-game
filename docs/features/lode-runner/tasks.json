@@ -149,7 +149,7 @@
         "tests/test_terminal.py"
       ],
       "file": "docs/features/lode-runner/tasks/drive-curses-gameplay.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
