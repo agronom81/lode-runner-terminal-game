@@ -161,6 +161,112 @@ sequenceDiagram
 
 `q` exits from gameplay, the size notice, and the completion display. At launch with an undersized terminal, the first attempt waits to begin. During an attempt the adapter checks dimensions before applying gameplay input or elapsed time. It ignores gameplay input while paused, resets its clock baseline when the terminal becomes usable, and redraws the same attempt. Completion takes priority over the size notice. Shorten the completion text as space permits and restore the full message when space returns, keeping the completion state until `q`.
 
+### Move through a level
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Service
+
+    Note over C,S: A level attempt is active and the terminal is large enough to play
+    C->>S: Pass elapsed active time and at most one movement command
+    S->>S: Resolve elapsed events and the command in timestamp order
+    alt Valid horizontal move on a supported route
+        S->>S: Move one cell, including onto a reachable ladder or across an open hole
+    else Valid vertical move with a ladder at either endpoint
+        S->>S: Move one cell to the traversable, supported destination
+    else Horizontal step off a platform into unsupported space
+        S->>S: Restart the current attempt immediately
+    else Blocked move or no movement command
+        S->>S: Keep the Player in place and process due guard activity
+    end
+    S-->>C: Return the read-only view of the resulting attempt
+    C->>C: Draw distinct glyphs for floor, ladders, chests, exit, guards, and open holes
+    Note over C,S: Each delivered movement keypress, including a repeat, can move the Player only once
+```
+
+The client is the terminal adapter and the service is the game rules module. The catch and restart rules in **Resolve the current attempt and advance the sequence** apply throughout. The attempt is updated in memory.
+
+### Collect chests and unlock the exit
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Service
+
+    Note over C,S: The Player has an active attempt
+    C->>S: Pass a movement command and elapsed active time
+    S->>S: Resolve the move within the current timestamp
+    opt The Player reaches a remaining chest
+        S->>S: Remove the chest and decrement the count once
+    end
+    alt Chests remain
+        S-->>C: Return the current attempt with the exit unavailable
+        C->>C: Show the remaining count even if the Player reached the exit
+    else No chests remain and the Player is away from the exit
+        S-->>C: Return the current attempt with the exit available
+        C->>C: Show zero chests and the available exit
+    else No chests remain and the Player reaches the exit
+        S->>S: Resolve catches before accepting level completion
+        S-->>C: Return the resulting attempt or sequence completion
+        C->>C: Draw the resulting view
+    end
+    Note over C,S: Collection and exit availability belong to the current attempt
+```
+
+The branches describe the surviving attempt or its transition at the end of the timestamp. A catch restarts the attempt and restores its chests. Sequence transitions follow **Resolve the current attempt and advance the sequence**. The chest count and exit availability are updated in memory.
+
+### Pursue the Player and resolve floor holes
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Service
+
+    Note over C,S: A level with a pursuing guard is active and gameplay time is advancing
+    C->>S: Pass elapsed active time and an optional command
+    loop For each due timestamp until the attempt ends
+        opt An unoccupied hole reaches its closing deadline
+            S->>S: Restore the floor cell
+        end
+        opt A trapped guard reaches its escape deadline
+            alt Another guard occupies the cell above
+                S->>S: Keep the hole open and retry at the next guard movement interval
+            else The Player occupies the cell above
+                S->>S: Resolve the catch and restart the attempt
+            else The cell above is clear
+                S->>S: Climb out, count the escape as this move, and schedule floor closure
+            end
+        end
+        opt The attempt remains active and a Player command is due
+            alt Burn command with intact diagonal floor and an empty cell above it
+                S->>S: Open the hole on the selected side and schedule closure
+            else Burn target outside the map, missing intact floor, or blocked above
+                S->>S: Ignore the burn command
+            else Movement command crosses an open hole
+                S->>S: Move across it safely, including while a guard is trapped below
+            else Other valid movement command
+                S->>S: Move the Player one cell
+            end
+        end
+        opt The attempt remains active and an active guard is due to move
+            S->>S: Search current platforms and ladders for a route that avoids holes
+            alt A route avoiding holes exists
+                S->>S: Pursue the Player one cell along that route
+            else A route exists through an eligible hole
+                S->>S: Follow the route one cell and trap the guard if it enters the hole
+            else No route exists
+                S->>S: Wait until the next guard movement interval
+            end
+        end
+    end
+    S-->>C: Return the read-only view with the resulting guards and floor
+    C->>C: Draw the resulting view
+    Note over C,S: An escaped guard can chase and catch the Player again
+```
+
+The Player can widen the gap on a clear platform with repeated valid moves. During input timeouts, guard and hole deadlines continue to advance while the Player stays in place. A trapped guard cannot catch the Player, and the floor closes on its deadline if the hole remains empty or after a guard escapes. Catches and falls use **Resolve the current attempt and advance the sequence**. Trap and pursuit updates live in the current attempt in memory.
+
 ### Resolve the current attempt and advance the sequence
 
 ```mermaid
@@ -192,6 +298,19 @@ sequenceDiagram
 - Move the Player one cell for each valid movement keypress. Horizontal movement into unsupported empty space triggers an immediate restart. A reachable ladder and the space above a floor hole provide exceptions for safe movement. A vertical move requires a ladder at either endpoint and a traversable, supported destination.
 - A burn command targets the diagonal floor cell below the chosen side and requires intact floor with an empty cell above it. A guard entering an eligible hole falls into it and cannot catch the Player while trapped. An empty hole has a closing deadline. At the escape deadline, the guard climbs into the cell immediately above the hole. If another guard occupies that cell, retry at the next guard movement interval and keep the hole open. If the Player occupies that cell, the escaping guard causes a catch. A successful climb counts as the guard's movement at that timestamp and starts the post-escape closure timer. Timing values follow §11.
 - Update the chest count when the Player reaches a remaining chest. Keep the exit unavailable until the count is zero. Restart restores the attempt's initial positions, chests, floor, and timers. A fresh process starts again at the first level.
+
+### Specification coverage
+
+| User story | Runtime flow | Acceptance criteria and how the flow covers them |
+|---|---|---|
+| US-01 | [Start, play, and quit](#start-play-and-quit) | **AC-01** covers launch at 80×24 or larger, the initial view with controls, and terminal restoration. **AC-01a** covers waiting at startup, pausing an active attempt, resuming after resize, and quitting during the size notice. **AC-02** covers the interactive terminal prerequisite. **AC-02a** covers preflight of every bundled map and the failure branch that identifies the affected level. |
+| US-02 | [Move through a level](#move-through-a-level) | **AC-03** covers platform movement, ladder movement, and distinct map glyphs. **AC-03a** covers the ladder and destination checks. **AC-03b** covers one move per keypress or repeat and continued guard activity during input timeouts. **AC-09b** covers the unsupported edge step, the immediate restart, and the safe ladder and open-hole exceptions. |
+| US-03 | [Collect chests and unlock the exit](#collect-chests-and-unlock-the-exit) | **AC-04** covers removing the chest once, updating the count, and showing the available exit at zero. **AC-05** covers keeping the same level active and showing the remaining count when the Player reaches the unavailable exit. |
+| US-04 | [Pursue the Player and resolve floor holes](#pursue-the-player-and-resolve-floor-holes) | **AC-03b** and **AC-06** cover keypress-driven Player moves, widening the gap on a clear platform, and guard movement during idle time. **AC-06a** covers pursuit across connected heights. **AC-07** covers valid burns, trapping, release, restoration, and safe crossing. **AC-07a** covers closure of an empty hole. **AC-07b** covers safe crossing over a trapped guard and renewed catch risk after escape. **AC-08** covers ignoring an invalid burn. |
+| US-05 | [Resolve the current attempt and advance the sequence](#resolve-the-current-attempt-and-advance-the-sequence) | **AC-09** covers rebuilding the current attempt while keeping the sequence position. **AC-09a** covers prioritizing a catch over exit completion at the same timestamp. **AC-09b** covers immediate restart after an unsupported edge step and the safe exceptions in the movement flow. **AC-07b** is covered by the trapped and escaped branches of the pursuit flow. |
+| US-06 | [Start, play, and quit](#start-play-and-quit) and [Resolve the current attempt and advance the sequence](#resolve-the-current-attempt-and-advance-the-sequence) | **AC-09a** covers restarting after a catch at the exit. **AC-10** covers starting a fresh process at the first level and unlocking later levels in order. **AC-11** covers the next-level branch and its starting arrangement. **AC-12** covers final completion, keeping the message visible until quit, and restoring the terminal. |
+
+The map-reachability check in AC-02a is verified through pre-release playtesting. Startup preflight validates UTF-8, rectangular dimensions, the supported cell symbols, exactly one Player start and exit per map, and at least one chest. Runtime updates affect process memory. The bundled maps are read at startup, and these flows introduce no schema changes.
 
 ## 7. Deployment view
 
