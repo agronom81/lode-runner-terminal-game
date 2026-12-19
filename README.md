@@ -21,7 +21,7 @@ For command-line help, run `python3 -m terminal_runner --help`.
 | `z` and `x` | Burn one floor tile diagonally below you on the left or right |
 | `q` | Quit from any screen |
 
-`P` marks your position. `#` is floor, `H` is a ladder, `C` is a chest, `E` is the exit, `G` is a guard, and `o` is an open hole.
+`P` marks your position. `#` is floor, `H` is a ladder, `C` is a chest, and `E` is the exit. `G` is an active guard, `o` is an empty hole, and `g` is a hole holding a guard.
 
 Collect every chest to open the exit. You can cross a hole safely while it holds a guard. Guards keep moving while you wait, and a guard that climbs out can catch you again. If a guard catches you or you step off a platform, the current level restarts with its original layout and chests. After the final exit, the completion screen stays visible until you press `q`.
 

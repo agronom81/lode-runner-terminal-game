@@ -59,7 +59,7 @@ class TerminalTests(unittest.TestCase):
         self.assertIn("Chests: 1", frame[0])
         self.assertIn("locked", frame[0])
         self.assertEqual(frame[1], "PCEHG..")
-        self.assertEqual(frame[2], "#####oG")
+        self.assertEqual(frame[2], "#####og")
         self.assertIn("Press q to quit.", frame[3])
 
     def test_one_command_per_key(self):

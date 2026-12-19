@@ -26,7 +26,16 @@ KEYS = {
 
 
 def run_game(start: Callable[[], Session]) -> None:
-    curses.wrapper(_play, start)
+    def play(screen: curses.window) -> None:
+        # Keypad escape-sequence parsing has a separate wait from getch's timeout.
+        escape_delay = curses.get_escdelay()
+        try:
+            curses.set_escdelay(min(escape_delay, INPUT_WAIT_MS))
+            _play(screen, start)
+        finally:
+            curses.set_escdelay(escape_delay)
+
+    curses.wrapper(play)
 
 
 def _fits(size: tuple[int, int]) -> bool:
@@ -86,7 +95,7 @@ def _game_lines(view: GameView) -> tuple[str, ...]:
     grid = [list(row) for row in view.terrain]
     markers = (
         (view.holes, "o"), (view.chests, "C"), ((view.exit,), "E"),
-        (view.guards, "G"), ((view.player,), "P"),
+        (view.guards, "G"), (view.trapped_guards, "g"), ((view.player,), "P"),
     )
     for positions, glyph in markers:
         for row, column in positions:

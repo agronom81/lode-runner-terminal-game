@@ -30,23 +30,34 @@ class StartupSmokeTest(unittest.TestCase):
         self.assertIn("Press q to quit.", result.stdout)
 
     def test_noninteractive_launch_fails(self):
-        result = subprocess.run(
-            COMMAND, stdin=subprocess.DEVNULL, capture_output=True,
-            text=True, timeout=TIMEOUT,
-        )
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("requires an interactive terminal", result.stderr)
+        terminal, slave = pty.openpty()
+        try:
+            for stdin, stdout in ((subprocess.DEVNULL, slave), (slave, subprocess.PIPE)):
+                with self.subTest(stdin=stdin, stdout=stdout):
+                    result = subprocess.run(
+                        COMMAND, stdin=stdin, stdout=stdout, stderr=subprocess.PIPE,
+                        text=True, timeout=TIMEOUT,
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("requires an interactive terminal", result.stderr)
+        finally:
+            os.close(slave)
+            os.close(terminal)
 
     def test_invalid_later_level_fails_before_curses(self):
         with TemporaryDirectory() as directory:
             copy = Path(directory) / "terminal_runner"
             shutil.copytree(ROOT / "terminal_runner", copy, ignore=shutil.ignore_patterns("__pycache__"))
-            (copy / "assets/levels/switchback.txt").write_text("P?CE\n", encoding="utf-8")
-            with launch(cwd=directory) as (process, terminal):
-                output = self.wait_for_output(terminal, b"switchback")
-                self.assertEqual(wait_for_exit(process, terminal), 1)
-                self.assertIn(b"Could not load level 'switchback'", output)
-                self.assertNotIn(b"\x1b", output)
+            later_level = copy / "assets/levels/switchback.txt"
+            later_level.write_text("P?CE\n", encoding="utf-8")
+            for case in ("malformed", "missing"):
+                with self.subTest(case=case):
+                    if case == "missing":
+                        later_level.unlink()
+                    with launch(cwd=directory) as (process, terminal):
+                        output = self.wait_for_output(terminal, b"Could not load level 'switchback'")
+                        self.assertEqual(wait_for_exit(process, terminal), 1)
+                        self.assertNotIn(b"\x1b", output)
 
     def test_interactive_session_quits_with_q(self):
         with launch() as (process, terminal):
@@ -57,15 +68,72 @@ class StartupSmokeTest(unittest.TestCase):
             self.assertEqual(wait_for_exit(process, terminal), 0)
 
     def test_launch_undersized_then_resize(self):
+        for size in ((24, 79), (23, 80)):
+            with self.subTest(size=size), launch(size=size) as (process, terminal):
+                self.wait_for_output(terminal, b"80x24")
+                termios.tcsetwinsize(terminal, (24, 80))
+                self.wait_for_output(terminal, b"terraces")
+                os.write(terminal, b"q")
+                self.assertEqual(wait_for_exit(process, terminal), 0)
+
+    def test_quit_from_undersized_launch_restores_terminal(self):
         with launch(size=(6, 40)) as (process, terminal):
             self.wait_for_output(terminal, b"80x24")
-            termios.tcsetwinsize(terminal, (24, 80))
-            self.wait_for_output(terminal, b"terraces")
             os.write(terminal, b"q")
             self.assertEqual(wait_for_exit(process, terminal), 0)
 
-    def wait_for_output(self, terminal, text):
-        deadline = time.monotonic() + TIMEOUT
+    def test_active_resize_pauses_guard_and_hole_and_accepts_quit(self):
+        with first_level("G........P..CE\n##############\n") as directory:
+            with launch(cwd=directory) as (process, terminal):
+                self.wait_for_output(terminal, b"Press q to quit.")
+                os.write(terminal, b"x")
+                self.wait_for_output(terminal, b"o")
+                termios.tcsetwinsize(terminal, (23, 80))
+                self.wait_for_output(terminal, b"80x24")
+                os.write(terminal, b"d")
+                time.sleep(3.15)  # Longer than both the guard and the empty-hole timers.
+                termios.tcsetwinsize(terminal, (24, 80))
+                frame = self.wait_for_output(terminal, b"Press q to quit.")
+                self.assertIn(b"G........P..CE", frame)
+                self.assertIn(b"##########o###", frame)
+                termios.tcsetwinsize(terminal, (24, 79))
+                self.wait_for_output(terminal, b"80x24")
+                os.write(terminal, b"q")
+                self.assertEqual(wait_for_exit(process, terminal), 0)
+
+    def test_locked_exit_and_later_level_relaunch(self):
+        with first_level("PE.C\n####\n") as directory:
+            for _ in range(2):
+                with launch(cwd=directory) as (process, terminal):
+                    self.wait_for_output(terminal, b"terraces | Chests: 1 | Exit locked")
+                    os.write(terminal, b"dd")
+                    self.wait_for_output(terminal, b"EP")  # The player reached and passed the locked exit.
+                    os.write(terminal, b"d")
+                    self.wait_for_output(terminal, b"open")
+                    termios.tcsetwinsize(terminal, (23, 80))
+                    self.wait_for_output(terminal, b"80x24")
+                    termios.tcsetwinsize(terminal, (24, 80))
+                    frame = self.wait_for_output(terminal, b"Press q to quit.")
+                    self.assertIn(b"terraces | Chests: 0 | Exit open", frame)
+                    self.assertIn(b".E.P", frame)
+                    os.write(terminal, b"aa")
+                    self.wait_for_output(terminal, b"longwalk")
+                    os.write(terminal, b"q")
+                    self.assertEqual(wait_for_exit(process, terminal), 0)
+
+    def test_escape_keeps_guard_frames_and_arrow_keys_working(self):
+        with first_level("G.....PCE\n#########\n") as directory:
+            with launch(cwd=directory, environment={"ESCDELAY": "1000"}) as (process, terminal):
+                self.wait_for_output(terminal, b"Press q to quit.")
+                os.write(terminal, b"\x1b")
+                self.wait_for_output(terminal, b".G", timeout=0.8)
+                os.write(terminal, b"\x1bOC")  # xterm application-mode Right
+                self.wait_for_output(terminal, b".P")
+                os.write(terminal, b"q")
+                self.assertEqual(wait_for_exit(process, terminal), 0)
+
+    def wait_for_output(self, terminal, text, timeout=TIMEOUT):
+        deadline = time.monotonic() + timeout
         output = bytearray()
         while time.monotonic() < deadline:
             readable, _, _ = select.select([terminal], [], [], max(0, deadline - time.monotonic()))
@@ -86,7 +154,16 @@ class StartupSmokeTest(unittest.TestCase):
 
 
 @contextmanager
-def launch(cwd=ROOT, size=(24, 80)):
+def first_level(layout):
+    with TemporaryDirectory() as directory:
+        copy = Path(directory) / "terminal_runner"
+        shutil.copytree(ROOT / "terminal_runner", copy, ignore=shutil.ignore_patterns("__pycache__"))
+        (copy / "assets/levels/terraces.txt").write_text(layout, encoding="utf-8")
+        yield directory
+
+
+@contextmanager
+def launch(cwd=ROOT, size=(24, 80), environment=None):
     terminal, slave = pty.openpty()
     process = None
     try:
@@ -102,7 +179,8 @@ def launch(cwd=ROOT, size=(24, 80)):
         )
         process = subprocess.Popen(
             (sys.executable, "-c", attach, str(slave), *COMMAND),
-            pass_fds=(slave,), cwd=cwd, env={**os.environ, "TERM": "xterm"},
+            pass_fds=(slave,), cwd=cwd,
+            env={**os.environ, "TERM": "xterm", **(environment or {})},
         )
         yield process, terminal
     finally:
