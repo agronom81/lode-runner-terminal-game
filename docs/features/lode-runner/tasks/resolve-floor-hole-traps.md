@@ -10,8 +10,8 @@ blocks: ["T7"]
 owner: "Implementation lead"
 estimate: "7h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Burn floor holes and resolve guard traps

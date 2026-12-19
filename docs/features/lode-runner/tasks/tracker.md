@@ -13,7 +13,7 @@
 | T3 | [Create attempts and resolve Player traversal](./create-attempts-and-traverse.md) | app | Implementation lead | 5h | T1 | done | COMMIT |
 | T4 | [Collect chests and advance the session](./collect-chests-and-advance.md) | app | Implementation lead | 4h | T3 | done | COMMIT |
 | T5 | [Advance active time and pursue the Player with guards](./schedule-guard-pursuit.md) | app | Implementation lead | 7h | T4 | done | COMMIT |
-| T6 | [Burn floor holes and resolve guard traps](./resolve-floor-hole-traps.md) | app | Implementation lead | 7h | T5 | todo | — |
+| T6 | [Burn floor holes and resolve guard traps](./resolve-floor-hole-traps.md) | app | Implementation lead | 7h | T5 | done | COMMIT |
 | T7 | [Render and drive gameplay through curses](./drive-curses-gameplay.md) | ports | Implementation lead | 7h | T6 | todo | — |
 | T8 | [Wire startup preflight and the gameplay adapter](./wire-cli-startup.md) | ports | Implementation lead | 5h | T2, T7 | todo | — |
 | T9 | [Document how to launch, play, and verify](./document-launch-and-controls.md) | docs | Implementation lead | 2h | T8 | todo | — |

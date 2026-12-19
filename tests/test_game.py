@@ -123,3 +123,89 @@ class GameTests(unittest.TestCase):
         self.assertEqual(view.level_id, "second")
         self.assertEqual(view.player, (0, 0))
         self.assertEqual(view.remaining_chests, 1)
+
+    def burn(self, session, side, elapsed=0):
+        self.assertIn("BURN_" + side, game.Command.__members__, "Burn commands are unimplemented")
+        return self.move(session, "BURN_" + side, elapsed)
+
+    def test_burn_targets(self):
+        session = self.session(level(("C.P..E", "######")))
+        self.assertEqual(self.burn(session, "LEFT").holes, frozenset({(1, 1)}))
+        self.assertEqual(self.burn(session, "RIGHT").holes, frozenset({(1, 1), (1, 3)}))
+        self.assertEqual(self.burn(session, "RIGHT").holes, frozenset({(1, 1), (1, 3)}))
+        for line, floor, side in (
+            ("P.CE", "####", "LEFT"), ("PC.E", "####", "RIGHT"),
+            ("PHCE", "####", "RIGHT"), ("PGCE", "####", "RIGHT"),
+            ("P.EC", "#.##", "RIGHT"), ("PE.C", "####", "RIGHT"),
+            ("P#CE", "####", "RIGHT"),
+        ):
+            with self.subTest(line=line, floor=floor):
+                self.assertFalse(self.burn(self.session(level((line, floor))), side).holes)
+        session = self.session(level(("PC.E", "####")))
+        self.move(session, "RIGHT")
+        self.move(session, "RIGHT")
+        self.assertEqual(self.burn(session, "LEFT").holes, frozenset({(1, 1)}))
+
+    def test_hole_route_preference_and_trap(self):
+        detour = self.session(level((
+            "......", ".H..H.", ".H##H.", ".G.PHC", "######", "E.....",
+        )))
+        self.burn(detour, "LEFT")
+        self.assertEqual(detour.update(0.4).guards, ((2, 1),))
+
+        session = self.session(level(("G..P.CE", "#######")))
+        self.burn(session, "LEFT")
+        view = session.update(0.8)
+        self.assertEqual(view.trapped_guards, frozenset({(1, 2)}))
+        self.assertEqual(self.move(session, "LEFT", 0.1).player, (0, 2))
+        self.assertEqual(self.move(session, "LEFT", 0.1).player, (0, 1))
+        self.assertEqual(self.move(session, "RIGHT", 0.1).player, (0, 2))
+        self.assertEqual(self.move(session, "RIGHT", 0.1).player, (0, 3))
+
+    def test_empty_hole_closes(self):
+        session = self.session(level(("P.CE", "####")))
+        self.burn(session, "RIGHT")
+        self.assertEqual(session.update(2.999).holes, frozenset({(1, 1)}))
+        self.assertFalse(session.update(0.001).holes)
+
+    def test_guard_escape(self):
+        session = self.session(level(("G..P.CE", "#######")))
+        self.burn(session, "LEFT")
+        self.assertTrue(session.update(2.799).trapped_guards)
+        view = session.update(0.001)
+        self.assertFalse(view.trapped_guards)
+        self.assertEqual(view.guards, ((0, 2),))
+        self.assertTrue(session.update(0.199).holes)
+        self.assertFalse(session.update(0.001).holes)
+        self.assertEqual(session.update(0.2).guards, ((0, 0),))
+
+    def test_retry_discards_traps_and_timers(self):
+        session = self.session(level(("G..P.CE", "#######")))
+        self.burn(session, "LEFT")
+        session.update(0.8)
+        self.move(session, "RIGHT")
+        self.move(session, "RIGHT")
+        for _ in range(3):
+            self.move(session, "LEFT")
+        view = self.move(session, "RIGHT", 2)
+        self.assertEqual(view.player, (0, 3))
+        self.assertFalse(view.holes)
+        self.assertFalse(view.trapped_guards)
+        self.assertEqual(view.remaining_chests, 1)
+        self.assertEqual(session.update(0.399).guards, ((0, 0),))
+
+    def test_guard_retries_escape_when_another_guard_blocks_it(self):
+        session = self.session(level(("G..P.CEG", "########")))
+        self.burn(session, "LEFT")
+        self.move(session, "LEFT")
+        session.update(0.8)
+        # Exercise the escape collision with a second guard on the rim.
+        self.move(session, "RIGHT")
+        blocker = session._attempt.guards[1]
+        blocker.position = (0, 2)
+        blocker.due = 4 * game.NANOSECONDS
+        view = session.update(2)
+        self.assertEqual(view.trapped_guards, frozenset({(1, 2)}))
+        blocker.position = (0, 7)
+        self.assertTrue(session.update(0.399).trapped_guards)
+        self.assertFalse(session.update(0.001).trapped_guards)
