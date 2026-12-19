@@ -10,8 +10,8 @@ blocks: []
 owner: "Implementation lead"
 estimate: "5h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Record complete release playthroughs

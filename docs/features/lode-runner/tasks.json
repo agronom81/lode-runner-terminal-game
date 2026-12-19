@@ -216,7 +216,7 @@
         "docs/features/lode-runner/playtest-results.md"
       ],
       "file": "docs/features/lode-runner/tasks/verify-release-playthroughs.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",

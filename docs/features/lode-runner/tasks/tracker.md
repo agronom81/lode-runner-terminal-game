@@ -17,7 +17,7 @@
 | T7 | [Render and drive gameplay through curses](./drive-curses-gameplay.md) | ports | Implementation lead | 7h | T6 | done | COMMIT |
 | T8 | [Wire startup preflight and the gameplay adapter](./wire-cli-startup.md) | ports | Implementation lead | 5h | T2, T7 | done | COMMIT |
 | T9 | [Document how to launch, play, and verify](./document-launch-and-controls.md) | docs | Implementation lead | 2h | T8 | done | COMMIT |
-| T10 | [Record complete release playthroughs](./verify-release-playthroughs.md) | tests | Implementation lead | 5h | T9 | todo | — |
+| T10 | [Record complete release playthroughs](./verify-release-playthroughs.md) | tests | Implementation lead | 5h | T9 | done | COMMIT |
 | T11 | [Measure input response and compare chase timing](./verify-gameplay-timing.md) | tests | Implementation lead | 4h | T9 | todo | — |
 
 **Total** 11 tasks, 55 hours (about 7 person-days).
