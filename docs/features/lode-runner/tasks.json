@@ -1,0 +1,244 @@
+{
+  "slug": "lode-runner",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Parse and preflight the ordered level bundle",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-02a"
+      ],
+      "dod": "The test_preflights_ordered_bundle and test_identifies_invalid_level unittest cases pass for ordered immutable definitions and malformed, missing, and unreadable maps.",
+      "files_hint": [
+        "terminal_runner/levels.py",
+        "tests/test_levels.py"
+      ],
+      "file": "docs/features/lode-runner/tasks/preflight-level-bundle.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Author three original level maps",
+      "layer": "app",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-02a",
+        "AC-03",
+        "AC-07",
+        "AC-11"
+      ],
+      "dod": "The test_bundled_levels_preflight_in_order unittest case passes for three original maps with layouts sized for the minimum viewport.",
+      "files_hint": [
+        "terminal_runner/assets/levels/",
+        "tests/test_bundled_levels.py"
+      ],
+      "file": "docs/features/lode-runner/tasks/author-original-levels.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Create attempts and resolve Player traversal",
+      "layer": "app",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-03a",
+        "AC-03b",
+        "AC-09b",
+        "AC-10"
+      ],
+      "dod": "The test_player_traversal, test_unsupported_step_restarts_attempt, and test_fresh_session_starts_on_first_level unittest cases pass with terminal-free fixtures.",
+      "files_hint": [
+        "terminal_runner/game.py",
+        "tests/test_game.py"
+      ],
+      "file": "docs/features/lode-runner/tasks/create-attempts-and-traverse.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Collect chests and advance the session",
+      "layer": "app",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-10",
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "The test_chest_collection_and_locked_exit and test_session_advances_through_final_exit unittest cases pass for exit availability, ordered advancement, and stable completion.",
+      "files_hint": [
+        "terminal_runner/game.py",
+        "tests/test_game.py"
+      ],
+      "file": "docs/features/lode-runner/tasks/collect-chests-and-advance.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Advance active time and pursue the Player with guards",
+      "layer": "app",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-03b",
+        "AC-06",
+        "AC-06a",
+        "AC-09",
+        "AC-09a"
+      ],
+      "dod": "The test_idle_guard_pursuit_across_heights, test_player_can_widen_gap, test_guard_deadlines_in_order, and test_catch_at_exit_restarts_current_level unittest cases pass.",
+      "files_hint": [
+        "terminal_runner/game.py",
+        "tests/test_game.py"
+      ],
+      "file": "docs/features/lode-runner/tasks/schedule-guard-pursuit.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Burn floor holes and resolve guard traps",
+      "layer": "app",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-07a",
+        "AC-07b",
+        "AC-08",
+        "AC-09",
+        "AC-09b"
+      ],
+      "dod": "The test_burn_targets, test_hole_route_preference_and_trap, test_empty_hole_closes, test_guard_escape, and test_retry_discards_traps_and_timers unittest cases pass.",
+      "files_hint": [
+        "terminal_runner/game.py",
+        "tests/test_game.py"
+      ],
+      "file": "docs/features/lode-runner/tasks/resolve-floor-hole-traps.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Render and drive gameplay through curses",
+      "layer": "ports",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-01a",
+        "AC-03",
+        "AC-03b",
+        "AC-04",
+        "AC-05",
+        "AC-12"
+      ],
+      "dod": "The test_renders_game_view, test_one_command_per_key, test_undersize_pauses_active_time, and test_completion_survives_resize_and_quits unittest cases pass.",
+      "files_hint": [
+        "terminal_runner/terminal.py",
+        "tests/test_terminal.py"
+      ],
+      "file": "docs/features/lode-runner/tasks/drive-curses-gameplay.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Wire startup preflight and the gameplay adapter",
+      "layer": "ports",
+      "deps": [
+        "T2",
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-01a",
+        "AC-02",
+        "AC-02a",
+        "AC-10",
+        "AC-12"
+      ],
+      "dod": "The test_help_without_a_terminal, test_noninteractive_launch_fails, test_invalid_later_level_fails_before_curses, and test_interactive_session_quits_with_q smoke cases pass through the entry point.",
+      "files_hint": [
+        "terminal_runner/__main__.py",
+        "terminal_runner/terminal.py",
+        "tests/test_smoke.py"
+      ],
+      "file": "docs/features/lode-runner/tasks/wire-cli-startup.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Document how to launch, play, and verify",
+      "layer": "docs",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-01a",
+        "AC-02",
+        "AC-12"
+      ],
+      "dod": "A README launch smoke check reproduces the documented command, controls, minimum size, and quit behavior, and the README verification commands pass.",
+      "files_hint": [
+        "README.md"
+      ],
+      "file": "docs/features/lode-runner/tasks/document-launch-and-controls.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Record complete release playthroughs",
+      "layer": "tests",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-01a",
+        "AC-02a",
+        "AC-09",
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "The macOS and Linux full-sequence playtests record Python 3.11 results at 80 by 24, no-burn routes, later-level retries, and a median of at most 10 minutes across the first three complete runs.",
+      "files_hint": [
+        "docs/features/lode-runner/playtest-results.md"
+      ],
+      "file": "docs/features/lode-runner/tasks/verify-release-playthroughs.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Measure input response and compare chase timing",
+      "layer": "tests",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-03b",
+        "AC-06",
+        "AC-06a",
+        "AC-07",
+        "AC-07a",
+        "AC-07b"
+      ],
+      "dod": "The macOS and Linux response trials record at least 38 of 40 valid moves appearing within 100 ms on each platform and the chase trials record the guard, empty-hole, hold, and post-escape timing comparisons.",
+      "files_hint": [
+        "docs/features/lode-runner/gameplay-timing-results.md"
+      ],
+      "file": "docs/features/lode-runner/tasks/verify-gameplay-timing.md",
+      "status": "todo"
+    }
+  ]
+}
