@@ -10,8 +10,8 @@ blocks: ["T8"]
 owner: "Implementation lead"
 estimate: "5h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Author three original level maps

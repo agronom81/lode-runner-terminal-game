@@ -36,7 +36,7 @@
         "tests/test_bundled_levels.py"
       ],
       "file": "docs/features/lode-runner/tasks/author-original-levels.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
