@@ -3,6 +3,9 @@
 import argparse
 import sys
 
+from .game import Session
+from .levels import LevelLoadError, load_levels
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(
@@ -17,13 +20,19 @@ def main() -> int:
     try:
         from curses import error as CursesError
 
-        from .terminal import run_session
+        from .terminal import run_game
     except ImportError as error:
         print(f"Terminal Runner requires curses: {error}", file=sys.stderr)
         return 1
 
     try:
-        run_session()
+        levels = load_levels()
+    except LevelLoadError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    try:
+        run_game(lambda: Session(levels))
     except CursesError:
         print("Terminal Runner could not run a curses session.", file=sys.stderr)
         return 1

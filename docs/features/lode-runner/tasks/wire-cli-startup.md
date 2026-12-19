@@ -10,8 +10,8 @@ blocks: ["T9"]
 owner: "Implementation lead"
 estimate: "5h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Wire startup preflight and the gameplay adapter
