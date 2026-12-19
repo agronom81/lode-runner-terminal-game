@@ -10,8 +10,8 @@ blocks: ["T10", "T11"]
 owner: "Implementation lead"
 estimate: "2h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Document how to launch, play, and verify
