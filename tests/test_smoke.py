@@ -5,6 +5,7 @@ import errno
 import os
 from pathlib import Path
 import pty
+import re
 import select
 import shutil
 import subprocess
@@ -84,17 +85,24 @@ class StartupSmokeTest(unittest.TestCase):
 
     def test_active_resize_pauses_guard_and_hole_and_accepts_quit(self):
         with first_level("G........P..CE\n##############\n") as directory:
+            launch_started = time.monotonic()
             with launch(cwd=directory) as (process, terminal):
                 self.wait_for_output(terminal, b"Press q to quit.")
                 os.write(terminal, b"x")
                 self.wait_for_output(terminal, b"o")
                 termios.tcsetwinsize(terminal, (23, 80))
-                self.wait_for_output(terminal, b"80x24")
+                notice = self.wait_for_output(terminal, b"Press q to quit.")
+                self.assertIn(b"80x24", notice)
+                time_before_pause = time.monotonic() - launch_started
                 os.write(terminal, b"d")
                 time.sleep(3.15)  # Longer than both the guard and the empty-hole timers.
+                resume_started = time.monotonic()
                 termios.tcsetwinsize(terminal, (24, 80))
-                frame = self.wait_for_output(terminal, b"Press q to quit.")
-                self.assertIn(b"G........P..CE", frame)
+                frame = self.wait_for_output(terminal, b"##########o###")
+                active_time_bound = time_before_pause + time.monotonic() - resume_started
+                guard = re.search(rb"(\.*)G\.*P\.\.CE(?=[\r\n])", frame)
+                self.assertIsNotNone(guard, frame)
+                self.assertLessEqual(len(guard[1]), int(active_time_bound / 0.4))
                 self.assertIn(b"##########o###", frame)
                 termios.tcsetwinsize(terminal, (24, 79))
                 self.wait_for_output(terminal, b"80x24")
@@ -106,14 +114,14 @@ class StartupSmokeTest(unittest.TestCase):
             for _ in range(2):
                 with launch(cwd=directory) as (process, terminal):
                     self.wait_for_output(terminal, b"terraces | Chests: 1 | Exit locked")
-                    os.write(terminal, b"dd")
-                    self.wait_for_output(terminal, b"EP")  # The player reached and passed the locked exit.
                     os.write(terminal, b"d")
+                    self.wait_for_output(terminal, b".P")
+                    locked_frame = self.redraw(terminal, b".P.C")
+                    self.assertIn(b"terraces | Chests: 1 | Exit locked", locked_frame)
+                    self.assertIn(b".P.C", locked_frame)
+                    os.write(terminal, b"dd")
                     self.wait_for_output(terminal, b"open")
-                    termios.tcsetwinsize(terminal, (23, 80))
-                    self.wait_for_output(terminal, b"80x24")
-                    termios.tcsetwinsize(terminal, (24, 80))
-                    frame = self.wait_for_output(terminal, b"Press q to quit.")
+                    frame = self.redraw(terminal, b".E.P")
                     self.assertIn(b"terraces | Chests: 0 | Exit open", frame)
                     self.assertIn(b".E.P", frame)
                     os.write(terminal, b"aa")
@@ -131,6 +139,13 @@ class StartupSmokeTest(unittest.TestCase):
                 self.wait_for_output(terminal, b".P")
                 os.write(terminal, b"q")
                 self.assertEqual(wait_for_exit(process, terminal), 0)
+
+    def redraw(self, terminal, map_text):
+        termios.tcsetwinsize(terminal, (23, 80))
+        notice = self.wait_for_output(terminal, b"Press q to quit.")
+        self.assertIn(b"80x24", notice)
+        termios.tcsetwinsize(terminal, (24, 80))
+        return self.wait_for_output(terminal, map_text)
 
     def wait_for_output(self, terminal, text, timeout=TIMEOUT):
         deadline = time.monotonic() + timeout
