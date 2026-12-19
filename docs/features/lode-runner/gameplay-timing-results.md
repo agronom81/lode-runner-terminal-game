@@ -11,6 +11,15 @@ The release target is at least 38 of 40 valid keypresses reflected on screen wit
 
 Each run used an 80 × 24 xterm pseudoterminal and decoded its screen output with pyte 0.8.2. The harness used a monotonic clock from writing an individual key to decoding the player's expected new screen position. The 40 samples comprised 12 horizontal moves and 24 ladder moves in Terraces, followed by four horizontal moves while the guard was pursuing in Longwalk. These timings measure keyboard-input delivery to terminal output and exclude keyboard hardware and physical display latency.
 
+### Test-plan workload rerun
+
+The review reran the prescribed sample in Terraces. Each 20-second window delivered 20 horizontal and 20 ladder moves, with one key scheduled every 500 ms. The route used 12 right moves to reach the ladder, four left/right pairs, and ten up/down pairs. The harness counted each key without a visible move within 100 ms as a miss.
+
+| Platform | Runtime | Within 100 ms | Median | Maximum |
+|---|---|---:|---:|---:|
+| macOS 27.3 | Python 3.11.18 | 40/40 | 2.605 ms | 8.531 ms |
+| Debian GNU/Linux 13.8, OrbStack container | Python 3.11.18 | 40/40 | 3.403 ms | 11.159 ms |
+
 ## Chase and floor holes
 
 The selected rules use a **400 ms guard interval**, a **3 s empty-hole lifetime**, a **2 s hold**, and **200 ms to close after escape**.
