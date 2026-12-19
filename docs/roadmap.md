@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-18"
+updated_at: "2026-12-19"
 ---
 
 # Roadmap — Terminal Runner
@@ -19,6 +19,7 @@ A player on macOS or Linux can launch Terminal Runner with one documented comman
 | 2 | First playable level (`first-playable-level`). Run across platforms, climb ladders, collect every chest, and reach the exit in one original level. A fall from a platform edge restarts the level. | [idea-brief.md § 7. Recommendation](idea-brief.md#7-recommendation) | M | idea |
 | 3 | Guard chase and traps (`guard-chase-and-traps`). Evade real-time guards that move slightly slower than the player and slow them down by burning holes in the floor to either side. A catch restarts the current level. | [idea-brief.md § 7. Recommendation](idea-brief.md#7-recommendation) | M | idea |
 | 4 | Original level sequence (`original-level-sequence`). Advance through several original levels in one session. Verify that a player can follow the README and finish the sequence on macOS and Linux. | [idea-brief.md § 5. Out of scope](idea-brief.md#5-out-of-scope), [idea-brief.md § 6. Risks](idea-brief.md#6-risks), [idea-brief.md § 7. Recommendation](idea-brief.md#7-recommendation) | M | idea |
+| 5 | First release specification ([`lode-runner`](features/lode-runner/)). Covers the playable release across steps 1–4. | [First release spec](features/lode-runner/spec.md) | M | spec'd |
 
 ## Not yet specified
 
@@ -34,13 +35,13 @@ All current steps are defined well enough to size.
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D1 | What relative speeds and hole behavior let a player reliably escape a guard? Playtest the chase in the first level. | prototype | agent | 3 |
-| D2 | How many levels should the sequence include, and how should the difficulty increase for a short session? Confirm the target with the owner and validate it through playtesting. | grilling | human | 4 |
+| D1 | What movement rates and floor-hole timing let a player reliably escape a guard? Verify through the chase and trap playtests in the release spec. | prototype | agent | 3 |
+| D2 | Can Players finish the three-level sequence within the agreed time target? Record elapsed time and restarts in the release playtest. | task | agent | 4 |
 | D3 | Does the full sequence run with Python 3.11 on both macOS and Linux? Verify the documented minimum with a complete playthrough on each platform. | task | agent | 4 |
 
 ## Decisions so far
 
-- The first version has several consecutive levels with original maps and visuals. [Idea brief § 5](idea-brief.md#5-out-of-scope), [Idea brief § 7](idea-brief.md#7-recommendation)
+- The first version has three consecutive levels with original maps and visuals. The sequence introduces traversal, adds floor-hole tactics, and then combines them. [First release spec](features/lode-runner/spec.md#1-context)
 - Python 3.11+ and `curses` are the agreed runtime, with `python3 -m terminal_runner` as the launch command. [ADR 0001](adr/0001-python-curses.md)
 - The game rules and terminal adapter live in separate modules. [ADR 0002](adr/0002-separate-game-and-terminal.md)
 - Bundled text maps define the levels, and session state lives in memory. [ADR 0003](adr/0003-text-levels-in-memory-sessions.md)
