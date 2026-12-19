@@ -19,7 +19,7 @@ A player on macOS or Linux can launch Terminal Runner with one documented comman
 | 2 | First playable level (`first-playable-level`). Run across platforms, climb ladders, collect every chest, and reach the exit in one original level. A fall from a platform edge restarts the level. | [idea-brief.md § 7. Recommendation](idea-brief.md#7-recommendation) | M | idea |
 | 3 | Guard chase and traps (`guard-chase-and-traps`). Evade real-time guards that move slightly slower than the player and slow them down by burning holes in the floor to either side. A catch restarts the current level. | [idea-brief.md § 7. Recommendation](idea-brief.md#7-recommendation) | M | idea |
 | 4 | Original level sequence (`original-level-sequence`). Advance through several original levels in one session. Verify that a player can follow the README and finish the sequence on macOS and Linux. | [idea-brief.md § 5. Out of scope](idea-brief.md#5-out-of-scope), [idea-brief.md § 6. Risks](idea-brief.md#6-risks), [idea-brief.md § 7. Recommendation](idea-brief.md#7-recommendation) | M | idea |
-| 5 | First release specification ([`lode-runner`](features/lode-runner/)). Covers the playable release across steps 1–4. | [First release spec](features/lode-runner/spec.md) | M | spec'd |
+| 5 | First release specification ([`lode-runner`](features/lode-runner/)). Covers the playable release across steps 1–4. | [First release spec](features/lode-runner/spec.md) | M | building |
 
 ## Not yet specified
 
