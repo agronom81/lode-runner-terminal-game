@@ -10,8 +10,8 @@ blocks: ["T4"]
 owner: "Implementation lead"
 estimate: "5h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Create attempts and resolve Player traversal

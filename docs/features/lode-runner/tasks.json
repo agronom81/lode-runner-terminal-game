@@ -58,7 +58,7 @@
         "tests/test_game.py"
       ],
       "file": "docs/features/lode-runner/tasks/create-attempts-and-traverse.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
