@@ -10,8 +10,8 @@ blocks: ["T2", "T3"]
 owner: "Implementation lead"
 estimate: "4h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Parse and preflight the ordered level bundle

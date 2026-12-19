@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | [Parse and preflight the ordered level bundle](./preflight-level-bundle.md) | app | Implementation lead | 4h | — | todo | — |
+| T1 | [Parse and preflight the ordered level bundle](./preflight-level-bundle.md) | app | Implementation lead | 4h | — | done | COMMIT |
 | T2 | [Author three original level maps](./author-original-levels.md) | app | Implementation lead | 5h | T1 | todo | — |
 | T3 | [Create attempts and resolve Player traversal](./create-attempts-and-traverse.md) | app | Implementation lead | 5h | T1 | todo | — |
 | T4 | [Collect chests and advance the session](./collect-chests-and-advance.md) | app | Implementation lead | 4h | T3 | todo | — |

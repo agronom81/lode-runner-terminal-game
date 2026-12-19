@@ -15,7 +15,7 @@
         "tests/test_levels.py"
       ],
       "file": "docs/features/lode-runner/tasks/preflight-level-bundle.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
