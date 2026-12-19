@@ -10,8 +10,8 @@ blocks: ["T5"]
 owner: "Implementation lead"
 estimate: "4h"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Collect chests and advance the session

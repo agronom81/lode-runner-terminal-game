@@ -80,7 +80,7 @@
         "tests/test_game.py"
       ],
       "file": "docs/features/lode-runner/tasks/collect-chests-and-advance.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

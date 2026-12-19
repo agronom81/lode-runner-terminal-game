@@ -50,3 +50,30 @@ class GameTests(unittest.TestCase):
         view = self.session(first, second).view()
         self.assertEqual(view.level_id, "first")
         self.assertEqual(view.player, first.player_start)
+
+    def test_chest_collection_and_locked_exit(self):
+        session = self.session(level(("PEC.C", "#####")))
+        view = self.move(session, "RIGHT")
+        self.assertTrue(hasattr(view, "remaining_chests"), "Chest tracking is unimplemented")
+        self.assertEqual(view.remaining_chests, 2)
+        self.assertFalse(view.exit_open)
+        self.assertEqual(self.move(session, "RIGHT").remaining_chests, 1)
+        self.move(session, "LEFT")
+        self.assertEqual(self.move(session, "RIGHT").remaining_chests, 1)
+        self.move(session, "RIGHT")
+        self.assertTrue(self.move(session, "RIGHT").exit_open)
+
+    def test_session_advances_through_final_exit(self):
+        levels = tuple(level(("PCE", "###"), str(index)) for index in range(3))
+        session = self.session(*levels)
+        for index in range(3):
+            self.move(session, "RIGHT")
+            view = self.move(session, "RIGHT")
+            if index < 2:
+                self.assertEqual(view.level_id, str(index + 1))
+                self.assertEqual(view.player, (0, 0))
+                self.assertEqual(view.remaining_chests, 1)
+                self.assertFalse(view.complete)
+        self.assertTrue(view.complete)
+        self.assertEqual(self.move(session, "LEFT", 30), view)
+        self.assertEqual(self.session(*levels).view().level_id, "0")

@@ -11,7 +11,7 @@
 | T1 | [Parse and preflight the ordered level bundle](./preflight-level-bundle.md) | app | Implementation lead | 4h | — | done | COMMIT |
 | T2 | [Author three original level maps](./author-original-levels.md) | app | Implementation lead | 5h | T1 | done | COMMIT |
 | T3 | [Create attempts and resolve Player traversal](./create-attempts-and-traverse.md) | app | Implementation lead | 5h | T1 | done | COMMIT |
-| T4 | [Collect chests and advance the session](./collect-chests-and-advance.md) | app | Implementation lead | 4h | T3 | todo | — |
+| T4 | [Collect chests and advance the session](./collect-chests-and-advance.md) | app | Implementation lead | 4h | T3 | done | COMMIT |
 | T5 | [Advance active time and pursue the Player with guards](./schedule-guard-pursuit.md) | app | Implementation lead | 7h | T4 | todo | — |
 | T6 | [Burn floor holes and resolve guard traps](./resolve-floor-hole-traps.md) | app | Implementation lead | 7h | T5 | todo | — |
 | T7 | [Render and drive gameplay through curses](./drive-curses-gameplay.md) | ports | Implementation lead | 7h | T6 | todo | — |
