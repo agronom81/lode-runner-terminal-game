@@ -4,9 +4,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 Position = tuple[int, int]
-LEVEL_FILES = ("terraces.txt", "longwalk.txt", "switchback.txt")
+LEVEL_FILES = ("terraces.txt", "longwalk.txt", "switchback.txt") + tuple(
+    f"expedition-{number:03}.txt" for number in range(1, 151)
+)
 LEVEL_DIRECTORY = Path(__file__).parent / "assets" / "levels"
-SYMBOLS = frozenset(".#HCEPG")
+SYMBOLS = frozenset(".#XHL-FCEPG")
 
 
 @dataclass(frozen=True, slots=True)

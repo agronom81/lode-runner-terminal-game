@@ -1,6 +1,6 @@
 # Terminal Runner
 
-Collect every chest and reach the exit in three original terminal platform levels. Cross platforms, climb ladders, and use temporary floor holes to slow pursuing guards.
+Collect every chest and reach the exit in 153 terminal platform levels. After Terraces, Longwalk, and Switchback, the Expedition campaign adds 150 maps with rope bridges, branching routes, and up to three pursuing guards.
 
 ## Run
 
@@ -16,16 +16,33 @@ For command-line help, run `python3 -m terminal_runner --help`.
 
 | Key | Action |
 |---|---|
-| Left and right arrows or `a` and `d` | Move one cell along a platform |
-| Up and down arrows or `w` and `s` | Climb one cell on a ladder |
+| Left and right arrows or `a` and `d` | Move one cell along a platform or rope |
+| Up and down arrows or `w` and `s` | Climb a ladder or press down to drop from a rope |
 | `z` and `x` | Burn one floor tile diagonally below you on the left or right |
 | `q` | Quit from any screen |
 
-`P` marks your position. `#` is floor, `H` is a ladder, `C` is a chest, and `E` is the exit. `G` is an active guard, `o` is an empty hole, and `g` is a hole holding a guard.
+Collect every piece of gold to open the exit and reveal any exit ladders. Guards can carry gold and drop it on a floor or over a trap. You can cross a hole while it holds a guard. Holes last 4.5 seconds after digging, and a guard still inside when one closes respawns near the top. If a guard catches you, you fall out of the map, or a brick closes on you, the current level restarts. After the final exit, the completion screen stays visible until you press `q`.
 
-Collect every chest to open the exit. You can cross a hole safely while it holds a guard. Guards keep moving while you wait, and a guard that climbs out can catch you again. If a guard catches you or you step off a platform, the current level restarts with its original layout and chests. After the final exit, the completion screen stays visible until you press `q`.
+In play, `o` marks a hole and `~` warns that it will soon close. A trapped guard is shown as `g` or `!` when it is ready to escape or the hole is closing.
 
 If the terminal is too small, gameplay and timers pause. Enlarge the window to resume or press `q` to quit.
+
+## Level files
+
+Levels are rectangular UTF-8 maps in `terminal_runner/assets/levels/`. Each map has one player start, one exit, and at least one piece of gold.
+
+| Symbol | Tile or marker |
+|---|---|
+| `.` | Empty space |
+| `#` | Diggable brick |
+| `X` | Indestructible concrete |
+| `H` | Ladder |
+| `L` | Ladder revealed after collecting all gold |
+| `-` | Rope |
+| `F` | False brick that characters fall through |
+| `C` | Gold |
+| `E` | Exit |
+| `P` / `G` | Player / guard starting position |
 
 ## Verify
 

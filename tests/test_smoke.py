@@ -49,14 +49,14 @@ class StartupSmokeTest(unittest.TestCase):
         with TemporaryDirectory() as directory:
             copy = Path(directory) / "terminal_runner"
             shutil.copytree(ROOT / "terminal_runner", copy, ignore=shutil.ignore_patterns("__pycache__"))
-            later_level = copy / "assets/levels/switchback.txt"
+            later_level = copy / "assets/levels/expedition-150.txt"
             later_level.write_text("P?CE\n", encoding="utf-8")
             for case in ("malformed", "missing"):
                 with self.subTest(case=case):
                     if case == "missing":
                         later_level.unlink()
                     with launch(cwd=directory) as (process, terminal):
-                        output = self.wait_for_output(terminal, b"Could not load level 'switchback'")
+                        output = self.wait_for_output(terminal, b"Could not load level 'expedition-150'")
                         self.assertEqual(wait_for_exit(process, terminal), 1)
                         self.assertNotIn(b"\x1b", output)
 

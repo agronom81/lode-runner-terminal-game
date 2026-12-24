@@ -94,8 +94,11 @@ def _draw(screen: curses.window, size: tuple[int, int], view: GameView | None) -
 def _game_lines(view: GameView) -> tuple[str, ...]:
     grid = [list(row) for row in view.terrain]
     markers = (
-        (view.holes, "o"), (view.chests, "C"), ((view.exit,), "E"),
-        (view.guards, "G"), (view.trapped_guards, "g"), ((view.player,), "P"),
+        (view.holes, "o"), (view.closing_holes, "~"), (view.chests, "C"),
+        ((view.exit,) if view.exit_visible else (), "E"), (view.guards, "G"),
+        (view.trapped_guards, "g"),
+        (view.escaping_guards | (view.trapped_guards & view.closing_holes), "!"),
+        ((view.player,), "P"),
     )
     for positions, glyph in markers:
         for row, column in positions:

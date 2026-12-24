@@ -49,6 +49,7 @@ class TerminalTests(unittest.TestCase):
             complete=False, level_id="fixture", player=(0, 0), terrain=("...H...", "#######"),
             chests={(0, 1)}, exit=(0, 2), exit_open=False, remaining_chests=1,
             guards=((0, 4), (1, 6)), holes={(1, 5), (1, 6)}, trapped_guards={(1, 6)},
+            closing_holes=set(), escaping_guards=set(), exit_visible=True,
         )
         return SimpleNamespace(**(fields | overrides))
 
@@ -61,6 +62,13 @@ class TerminalTests(unittest.TestCase):
         self.assertEqual(frame[1], "PCEHG..")
         self.assertEqual(frame[2], "#####og")
         self.assertIn("Press q to quit.", frame[3])
+
+    def test_renders_hole_and_guard_warnings_and_hides_exit_marker(self):
+        screen = Screen([(ord("q"), (24, 80), 0)])
+        view = self.view(closing_holes={(1, 5)}, escaping_guards={(1, 6)}, exit_visible=False)
+        self.run_game(screen, lambda: SimpleNamespace(view=lambda: view))
+        self.assertEqual(screen.frames[0][1], "PC.HG..")
+        self.assertEqual(screen.frames[0][2], "#####~!")
 
     def test_one_command_per_key(self):
         size = (24, 80)
