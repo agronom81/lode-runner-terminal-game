@@ -26,6 +26,7 @@ flowchart LR
     T9["T9 Document how to launch, play, and verify"]
     T10["T10 Record complete release playthroughs"]
     T11["T11 Measure input response and compare chase timing"]
+    T12["T12 Add the Expedition campaign and expand gameplay rules"]
     T1 --> T2
     T1 --> T3
     T3 --> T4
@@ -37,6 +38,7 @@ flowchart LR
     T8 --> T9
     T9 --> T10
     T9 --> T11
+    T9 --> T12
 ```
 
 T2 and T3 can start in parallel after T1. T8 joins the original map bundle with the gameplay adapter. T10 and T11 can run independently after T9.
@@ -58,6 +60,7 @@ Track status in [tracker.md](./tracker.md). The execution engine reads [tasks.js
 | T9 | [Document how to launch, play, and verify](./document-launch-and-controls.md) | docs | T8 | A README launch smoke check reproduces the documented command, controls, minimum size, and quit behavior, and the README verification commands pass. |
 | T10 | [Record complete release playthroughs](./verify-release-playthroughs.md) | tests | T9 | The macOS and Linux full-sequence playtests record Python 3.11 results at 80 by 24, no-burn routes, later-level retries, and a median of at most 10 minutes across the first three complete runs. |
 | T11 | [Measure input response and compare chase timing](./verify-gameplay-timing.md) | tests | T9 | The macOS and Linux response trials record at least 38 of 40 valid moves appearing within 100 ms on each platform and the chase trials record the guard, empty-hole, hold, and post-escape timing comparisons. |
+| T12 | [Add the Expedition campaign and expand gameplay rules](./expedition-campaign-and-gameplay.md) | app | T9 | A seeded rules-engine session completes all 153 levels, every map fits the minimum terminal size, and the verification suite passes. |
 
 ## Risks / Hard rules
 

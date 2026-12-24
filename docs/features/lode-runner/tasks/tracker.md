@@ -19,5 +19,6 @@
 | T9 | [Document how to launch, play, and verify](./document-launch-and-controls.md) | docs | Implementation lead | 2h | T8 | done | COMMIT |
 | T10 | [Record complete release playthroughs](./verify-release-playthroughs.md) | tests | Implementation lead | 5h | T9 | done | COMMIT |
 | T11 | [Measure input response and compare chase timing](./verify-gameplay-timing.md) | tests | Implementation lead | 4h | T9 | done | COMMIT |
+| T12 | [Add the Expedition campaign and expand gameplay rules](./expedition-campaign-and-gameplay.md) | app | Implementation lead | — | T9 | done | COMMIT |
 
-**Total** 11 tasks, 55 hours (about 7 person-days).
+**Total** 12 tasks with 55 estimated hours across the 11 estimated tasks.

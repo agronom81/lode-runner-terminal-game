@@ -239,6 +239,25 @@
       ],
       "file": "docs/features/lode-runner/tasks/verify-gameplay-timing.md",
       "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Add the Expedition campaign and expand gameplay rules",
+      "layer": "app",
+      "deps": [
+        "T9"
+      ],
+      "acs": [],
+      "dod": "A seeded rules-engine session completes all 153 levels, every map fits the minimum terminal size, and the verification suite passes.",
+      "files_hint": [
+        "terminal_runner/assets/levels/",
+        "terminal_runner/levels.py",
+        "terminal_runner/game.py",
+        "terminal_runner/terminal.py",
+        "README.md"
+      ],
+      "file": "docs/features/lode-runner/tasks/expedition-campaign-and-gameplay.md",
+      "status": "done"
     }
   ]
 }
